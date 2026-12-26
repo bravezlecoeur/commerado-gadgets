@@ -14,8 +14,8 @@ const lines=t=>t.trim().split(/\s+/).filter(Boolean).map(v=>{const i=v.lastIndex
 let n=0;
 function msg(o){const d=diff(o.date),e='\n\n',t='Thank you.';if(!o.po||d<0)return '';
 if(!o.ship)return d>0?'Hi, hope you are well.'+e+'Our order '+o.name+' was expected to be finished on '+day(o.date)+'.'+e+'Is it ready now?'+e+'If not, please tell me the new finish date and the reason for the delay.'+e+t:'';
-return 'Salam Souka,'+e+(d>0?'Shipment '+o.ship+' was expected to arrive on '+day(o.date)+', but we have not received it yet.'+e+'Where is it now, and what is the new arrival date?':'Shipment '+o.ship+' is expected to arrive today, '+day(o.date)+'.'+e+'Is it on time? Please tell me the delivery day.')+e+t}
-function many(a){if(a.length===1)return msg(a[0]);const e='\n\n';return 'Salam Souka,'+e+'Please update me on these shipments:'+e+a.map((o,i)=>(i+1)+'. '+o.ship+' - expected '+(diff(o.date)>0?'on '+day(o.date)+', not received yet':'today, '+day(o.date))).join(e)+e+'Where are they now, and what is the arrival date of each one?'+e+'Thank you.'}
+return 'Salam Souka,'+e+(d>0?'Shipment *'+o.ship+'* was expected to arrive on '+day(o.date)+', but we have not received it yet.'+e+'Where is it now, and what is the new arrival date?':'Shipment *'+o.ship+'* is expected to arrive today, '+day(o.date)+'.'+e+'Is it on time? Please tell me the delivery day.')+e+t}
+function many(a){if(a.length===1)return msg(a[0]);const e='\n\n';return 'Salam Souka,'+e+'Please update me on these shipments:'+e+a.map((o,i)=>(i+1)+'. *'+o.ship+'* - expected '+(diff(o.date)>0?'on '+day(o.date)+', not received yet':'today, '+day(o.date))).join(e)+e+'Where are they now, and what is the arrival date of each one?'+e+'Thank you.'}
 function sec(o){const L=lines(o.items||''),d=diff(o.date),k='pp'+n++,w=msg(o);
 const st=d>0?(o.late===false?['-','po-a']:[d+(d===1?' Day Late':' Days Late'),'po-l']):d===0?['Due Today','po-d']:['In '+-d+(d===-1?' Day':' Days'),'po-d'];
 const u=L.reduce((a,v)=>a+v[1],0),c=L.length+(L.length===1?' Product':' Products')+(o.units?', '+num(u)+' Units':'');
