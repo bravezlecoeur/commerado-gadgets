@@ -6,6 +6,7 @@ Chat cards load a tagged file through jsDelivr and pass the numbers in.
 | File | Card | Built by |
 |---|---|---|
 | sales-today.js | Sales by marketplace, tap to see SKUs with photo, amount and units | build/build_sales.py |
+| status-cards.js | Status: Purchase Orders, Shipments and Replenishment cards in one call (loads late-cards.js for the photos) | - |
 | reorder-card.js | Reorder advice for one SKU: order, grade, average profit, need, next order date, stock, 12 months | - |
 
 Use a version tag (for example `@v1`): jsDelivr serves a new tag at once, but caches a branch for up to 12 hours.
