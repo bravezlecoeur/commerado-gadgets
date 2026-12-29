@@ -1,4 +1,4 @@
-/* Replenish card, simple version: one SKU at a time, boxes and loose units, details behind the SKU, summary. Data: window.REPLENISH_DATA. Design only, no business data. */
+/* Replenish card, simple version: one SKU at a time, five facts, boxes and loose units with the sum, summary. Data: window.REPLENISH_DATA. Design only, no business data. */
 (function(){
 var C=window.REPLENISH_DATA,box=document.getElementById('repl');if(!C||!box)return;
 var st=document.createElement('style');st.textContent=`
@@ -8,23 +8,23 @@ var st=document.createElement('style');st.textContent=`
 .rp .off{opacity:.25!important;pointer-events:none}
 .rp .hd{height:38px;padding-right:100px;display:flex;align-items:center;white-space:nowrap}
 .rp .lk{color:#8A5A00;font-weight:500;padding:9px 12px 9px 0}
-.rp .bd{min-height:270px}
+.rp .bd{min-height:336px}
 .rp .g{color:var(--text-secondary);font-size:12px}.rp .red{color:#CE2C31}.rp .amb{color:#8A5A00}.rp .grn{color:#218358}
-.rp .pr{display:flex;align-items:center;gap:12px;height:52px;margin-top:4px}.rp .pr b{font-weight:500;font-size:16px}.rp .pr .ti{font-size:18px}
+.rp .pr{display:flex;align-items:center;gap:12px;height:48px;margin-top:2px}.rp .pr b{font-weight:500;font-size:16px}.rp .pr .ti{font-size:18px}
 .rp .ph{width:44px;height:44px;flex:none;object-fit:contain;background:#fff;border-radius:6px;display:block}
-.rp .t3{display:flex;justify-content:space-between;gap:8px;margin-top:18px;white-space:nowrap}.rp .t3 b{display:block;font-weight:500;font-size:16px;line-height:1.5}
-.rp .q{display:flex;align-items:center;justify-content:space-between;height:40px;margin-top:10px;font-size:14px}.rp .q:first-of-type{margin-top:0}.rp .qq{margin-top:24px}
-.rp .sp{display:flex;align-items:center;gap:6px}.rp .r{width:40px;height:40px;border:1px solid var(--border-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-secondary)}
-.rp input{width:56px!important;max-width:56px!important;min-width:0!important;height:40px!important;margin:0!important;padding:0!important;flex:none;text-align:center!important;font-size:20px!important;font-weight:500!important;font-family:inherit;color:inherit!important;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
-.rp .w{text-align:center;font-size:12px;margin-top:14px;min-height:18px}
-.rp .d{margin-top:12px}.rp .d div{display:flex;justify-content:space-between;padding:6px 0}.rp .d span:first-child{color:var(--text-secondary)}
+
+.rp .q{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;align-items:center;height:40px;margin-top:8px;font-size:14px;white-space:nowrap}.rp .qq{margin-top:16px}.rp .q b{font-weight:500;text-align:right}
+.rp .sp{display:flex;align-items:center;gap:2px}.rp .r{width:38px;height:38px;border:1px solid var(--border-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-secondary)}
+.rp input{width:48px!important;max-width:48px!important;min-width:0!important;height:40px!important;margin:0!important;padding:0!important;flex:none;text-align:center!important;font-size:18px!important;font-weight:500!important;font-family:inherit;color:inherit!important;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+.rp .w{text-align:center;font-size:12px;margin-top:10px;height:18px}
+.rp .d{margin-top:10px;font-size:14px}.rp .d div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.rp .d div>span:first-child{color:var(--text-secondary)}.rp .d b{font-weight:500}
 .rp .ft{display:flex;align-items:center;gap:4px;margin:8px -8px 0}.rp .a{width:44px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text-secondary)}
 .rp .go{flex:1;min-width:0;height:42px;border-radius:8px;background:#D9A21A;color:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .rp table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-size:13px;color:var(--text-primary);line-height:1.4}.rp th{font-weight:400;font-size:12px;color:var(--text-secondary);padding:6px 0;text-align:right}.rp td{padding:3px 0;height:42px;text-align:right}.rp th:first-child,.rp td:first-child{text-align:left}
 .rp .pc{display:flex;align-items:center;gap:10px}.rp .pc .ph{width:30px;height:30px}.rp .pc .ti{font-size:16px}.rp .tot td{font-weight:500;border-top:1px solid var(--border)}`;
 document.head.appendChild(st);
 box.innerHTML='<div class="rp"><div class="hd"></div><div class="bd"></div><div class="ft"><div class="a" data-pv role="button" tabindex="0" aria-label="Previous SKU"><i class="ti ti-chevron-left" aria-hidden="true"></i></div><div class="go" data-ok role="button" tabindex="0"></div><div class="a" data-nx role="button" tabindex="0" aria-label="Next SKU"><i class="ti ti-chevron-right" aria-hidden="true"></i></div></div></div>';
-var R=box.firstChild,D=C.rows,N=D.length,i=0,last=0,open=false,q=function(s){return R.querySelector(s)},HD=q('.hd'),BD=q('.bd'),OK=q('[data-ok]'),PV=q('[data-pv]'),NX=q('[data-nx]'),KEY='rpl:'+C.id;
+var R=box.firstChild,D=C.rows,N=D.length,i=0,last=0,q=function(s){return R.querySelector(s)},HD=q('.hd'),BD=q('.bd'),OK=q('[data-ok]'),PV=q('[data-pv]'),NX=q('[data-nx]'),KEY='rpl:'+C.id;
 D.forEach(function(x){x.b=x.u?Math.floor(x.q/x.u):0;x.l=x.q-x.b*(x.u||0);x.ok=false});
 try{if(C.id)JSON.parse(localStorage.getItem(KEY)||'[]').forEach(function(o){D.forEach(function(x){if(x.s===o[0]){x.b=o[1];x.l=o[2];x.ok=!!o[3]}})})}catch(e){}
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(D.map(function(x){return [x.s,x.b,x.l,x.ok?1:0]})))}catch(e){}}
@@ -33,16 +33,17 @@ function done(){return D.filter(function(x){return x.ok})}
 function ph(s){return window.CG_PHOTO?'<img class="ph" alt="" src="'+window.CG_PHOTO(s)+'">':'<div class="ph"></div>'}
 function tick(x){return x.ok?'<i class="ti ti-circle-check grn" role="img" aria-label="Reviewed"></i>':''}
 function mon(v,d){return v==null?'Not Known':C.currency+' '+v.toFixed(d)}
-function head(x){return '<div class="pr" data-op role="button" tabindex="0" aria-expanded="'+open+'">'+ph(x.s)+'<b>'+x.s+'</b><span data-tk>'+tick(x)+'</span><i class="ti ti-chevron-'+(open?'up':'down')+' g" aria-hidden="true"></i></div>'}
-function line(a,b){return '<div><span>'+a+'</span><span>'+b+'</span></div>'}
-function page(x){if(open)return head(x)+'<div class="d">'+line('At '+C.market,x.at+' Units')+(x.s30==null?'':line('Sold In 30 Days',x.s30))+(x.rate?line('Covers After Sending',Math.round((x.at+T(x))/x.rate)+' Days'):'')+line('Left In '+C.from,x.sh-T(x))+(x.pm==null?'':line('Avg Profit / Month',mon(x.pm,0)))+(x.pa==null?'':line('Avg Profit / Unit On '+C.otherShort,mon(x.pa,2)))+'</div>';
-return head(x)+'<div class="t3"><div><b class="'+(x.c<7?'red':'')+'">'+(x.at?Math.round(x.c)+' Days':'No Stock')+'</b><span class="g">'+(x.at?'Left At ':'At ')+C.market+'</span></div><div><b>'+x.sh+'</b><span class="g">In '+C.from+'</span></div><div><b class="'+(x.p==null?'':x.p<=0?'red':x.low?'amb':'')+'">'+mon(x.p,2)+'</b><span class="g">'+(x.pe?'Estimate / Unit':'Avg Profit / Unit')+'</span></div></div>'
-+'<div class="qq">'+(x.u?ctl('b','Boxes Of '+x.u):'')+ctl('l','Loose Units')+'</div><div class="w" aria-live="polite"></div>'}
-function ctl(k,t){return '<div class="q"><span>'+t+'</span><div class="sp"><div class="r" data-k="'+k+'" data-a="-1" role="button" tabindex="0" aria-label="Less '+t+'"><i class="ti ti-minus" aria-hidden="true"></i></div><input data-in="'+k+'" inputmode="numeric" pattern="[0-9]*" aria-label="'+t+'"><div class="r" data-k="'+k+'" data-a="1" role="button" tabindex="0" aria-label="More '+t+'"><i class="ti ti-plus" aria-hidden="true"></i></div></div></div>'}
+function line(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>'}
+function page(x){return '<div class="pr">'+ph(x.s)+'<b>'+x.s+'</b><span data-tk></span></div><div class="d">'
++line('At '+C.market,x.at?x.at+' Units, <span class="'+(x.c<7?'red':'')+'">'+Math.round(x.c)+' Days</span>':'<span class="red">No Stock</span>')
++line('Suggested',x.want==null?x.q:x.want)+line('In '+C.from,x.sh)+line('Left After Sending','<span data-lf></span>')
++line('Avg Profit / Month','<span class="'+(x.pm==null?'':x.pm<=0?'red':'')+'">'+mon(x.pm,0)+'</span>')+'</div>'
++'<div class="qq">'+(x.u?ctl('b','Boxes x '+x.u+' pcs'):'')+ctl('l',x.u?'+ Loose Units':'Loose Units')+'</div><div class="w" aria-live="polite"></div>'}
+function ctl(k,t){return '<div class="q"><span>'+t+'</span><div class="sp"><div class="r" data-k="'+k+'" data-a="-1" role="button" tabindex="0" aria-label="Less '+t+'"><i class="ti ti-minus" aria-hidden="true"></i></div><input data-in="'+k+'" inputmode="numeric" pattern="[0-9]*" aria-label="'+t+'"><div class="r" data-k="'+k+'" data-a="1" role="button" tabindex="0" aria-label="More '+t+'"><i class="ti ti-plus" aria-hidden="true"></i></div></div><b data-e="'+k+'"></b></div>'}
 function sync(){var x=D[i],n=T(x),over=n>x.sh,m='',es=R.querySelectorAll('input');
-if(es.length){es.forEach(function(e){if(document.activeElement!==e)e.value=x[e.getAttribute('data-in')]});
-if(over)m=C.from+' has only '+x.sh+', this is '+n;else if(x.p!=null&&x.p<=0)m='Loses money on '+C.market;else if(x.pt)m='Loses money at the price of today';else if(x.amz&&n)m=C.other+' needs these units too';
-q('.w').textContent=m;q('.w').className='w '+(over||(x.p!=null&&x.p<=0)?'red':'amb')}
+{if(x.u)q('[data-e=b]').textContent='= '+x.b*x.u;q('[data-e=l]').textContent='= '+x.l;var lf=q('[data-lf]');lf.textContent=x.sh-n;lf.className=over?'red':'';es.forEach(function(e){if(document.activeElement!==e)e.value=x[e.getAttribute('data-in')]});
+if(over)m=C.from+' has only '+x.sh+', this is '+n;else if(x.pm!=null&&x.pm<=0)m='Loses money on '+C.market;else if(x.pt)m='Loses money at the price of today';else if(x.amz&&n)m=C.other+' needs these units too';
+q('.w').textContent=m;q('.w').className='w '+(over||(x.pm!=null&&x.pm<=0)?'red':'amb')}
 q('[data-tk]').innerHTML=tick(x);HD.innerHTML='<div class="lk" data-sm role="button" tabindex="0">Summary '+done().length+'/'+N+'</div>';
 OK.textContent=n?'Send '+n:'Skip';OK.classList.toggle('off',over);keep()}
 function draw(){var end=i===N;PV.classList.toggle('off',i===0);NX.classList.toggle('off',end);OK.classList.remove('off');
@@ -51,14 +52,13 @@ var y=done(),z=D.filter(function(x){return !x.ok}),b=0,l=0,t=0;y.forEach(functio
 HD.innerHTML='<span style="font-weight:500">'+C.company+' - '+C.place+'</span>';
 BD.innerHTML='<table><colgroup><col style="width:58%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><tr><th>SKU</th><th>Boxes</th><th>Loose</th><th>Units</th></tr>'+z.concat(y).map(function(x){var o=x.ok;return '<tr data-j="'+D.indexOf(x)+'" role="button" tabindex="0" aria-label="Open '+x.s+'"><td><div class="pc">'+ph(x.s)+'<span class="'+(o?'':'g')+'" style="font-size:13px">'+x.s+'</span>'+tick(x)+'</div></td><td>'+(o?x.b:'')+'</td><td>'+(o?x.l:'')+'</td><td>'+(o?T(x):'')+'</td></tr>'}).join('')+'<tr class="tot"><td>Total</td><td>'+b+'</td><td>'+l+'</td><td>'+t+'</td></tr></table>'+(z.length?'<div class="amb" style="font-size:12px;padding:8px 0">'+z.length+' Not Reviewed, Will Not Be Sent</div>':'');
 OK.textContent='Approve '+t+' Units';OK.classList.toggle('off',!t)}
-function next(){open=false;for(var n=1;n<=N;n++){var j=(i+n)%N;if(!D[j].ok){i=j;draw();return}}i=N;draw()}
+function next(){for(var n=1;n<=N;n++){var j=(i+n)%N;if(!D[j].ok){i=j;draw();return}}i=N;draw()}
 function act(e){var el=e.target.closest('[role=button]');if(!el||el.classList.contains('off'))return;var x=D[i],n;
 if(el.hasAttribute('data-a')){var k=el.getAttribute('data-k');n=Math.max(0,Math.min(9999,x[k]+ +el.getAttribute('data-a')));if(n!==x[k]){x[k]=n;x.ok=false}q('[data-in="'+k+'"]').blur();sync()}
-else if(el.hasAttribute('data-op')){open=!open;draw()}
-else if(el.hasAttribute('data-j')){i=+el.getAttribute('data-j');open=false;draw()}
+else if(el.hasAttribute('data-j')){i=+el.getAttribute('data-j');draw()}
 else if(el.hasAttribute('data-sm')){i=N;draw()}
-else if(el===PV){i=i===N?last:i-1;open=false;draw()}
-else if(el===NX){i++;open=false;draw()}
+else if(el===PV){i=i===N?last:i-1;draw()}
+else if(el===NX){i++;draw()}
 else if(el===OK){if(i<N){x.ok=true;keep();next()}else sendPrompt(C.say+' Reviewed: '+done().map(function(x){return x.s+' '+T(x)+' ('+x.b+' boxes, '+x.l+' loose)'}).join(', ')+'. Not reviewed, not sent: '+(D.filter(function(x){return !x.ok}).map(function(x){return x.s}).join(', ')||'none'))}}
 R.addEventListener('click',act);
 R.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute('role')==='button'){e.preventDefault();act(e)}});
