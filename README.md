@@ -7,6 +7,7 @@ Chat cards load a tagged file through jsDelivr and pass the numbers in.
 |---|---|---|
 | sales-today.js | Sales by marketplace, tap to see SKUs with photo, amount and units | build/build_sales.py |
 | status-cards.js | Status: Purchase Orders, Shipments and Replenishment cards in one call (loads late-cards.js for the photos) | - |
+| replenish-card.js | Replenish one marketplace: one SKU at a time in two rounds, summary, count of flagged SKUs | - |
 | job-card.js | Every job and invoice card: header, details, table, checks, message, buttons, tick boxes, count boxes | - |
 | order-list-card.js | Order List Total | - |
 | photos.js | Product photos, one map for the cards above | - |
