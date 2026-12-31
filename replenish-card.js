@@ -1,9 +1,9 @@
 /* Replenish card, simple version: one SKU at a time, five facts, boxes and loose units with the sum, summary. Data: window.REPLENISH_DATA.
    Two rounds (30 Dec 2026): rows with rd 1 / 2, C.none and C.unlisted ('SKU:round ...'), C.all = every SKU with the flag; the summary counts them. Without rd it is the old card.
-   C.list = the rows as short text: SKU|round|at|days|Sharjah|box|start|wanted|other days|profit|last sale|on the way, a space between SKUs. Design only, no business data. */
+   C.list = the rows as short text: SKU|round|at|days|Sharjah|box|start|wanted (C100/23 = Check: sold 100 in 23 days in stock)|other days|profit|last sale|on the way, a space between SKUs. Design only, no business data. */
 (function(){
 var C=window.REPLENISH_DATA,box=document.getElementById('repl');if(!C||!box)return;
-if(C.list)C.rows=C.list.split(' ').filter(Boolean).map(function(v){var a=v.split('|'),n=function(k){return a[k]===''?null:+a[k]};return {s:a[0],rd:n(1),at:n(2),c:n(3)||0,sh:n(4),u:n(5),q:n(6),want:n(7),amz:n(8),pm:n(9),ls:a[10].replace('_',' '),way:n(11)}});
+if(C.list)C.rows=C.list.split(' ').filter(Boolean).map(function(v){var a=v.split('|'),n=function(k){return a[k]===''?null:+a[k]};return {s:a[0],rd:n(1),at:n(2),c:n(3)||0,sh:n(4),u:n(5),q:n(6),ck:a[7].charAt(0)==='C'?a[7].slice(1).split('/'):null,want:a[7].charAt(0)==='C'?0:n(7),amz:n(8),pm:n(9),ls:a[10].replace('_',' '),way:n(11)}});
 var st=document.createElement('style');st.textContent=`
 .rp{background:var(--surface-2);border:1px solid #EBCB86;border-radius:12px;overflow:hidden;color:var(--text-primary);font-size:13px;line-height:1.4;max-width:420px;padding:10px 18px 14px;text-align:left}
 .rp,.rp *{box-sizing:border-box}
@@ -44,7 +44,7 @@ function mon(v,d){return v==null?'Not Known':C.currency+' '+v.toFixed(d)}
 function line(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>'}
 function page(x){return '<div class="pr">'+ph(x.s)+(x.rd?'<div class="nm"><b>'+x.s+'</b><span class="g">'+RN[x.rd]+' '+(of(x.rd).indexOf(x)+1)+' of '+of(x.rd).length+'</span></div>':'<b>'+x.s+'</b>')+'<span data-tk></span></div><div class="d">'
 +line('At '+C.market,x.at?x.at+' Units, <span class="'+(x.c<7?'red':'')+'">'+Math.round(x.c)+' Days</span>':'<span class="red">'+'No Stock'+'</span>'+(x.ls?', '+(x.ls==='-'?'No Sales':'Last Sale '+x.ls):''))
-+line('Suggested',x.ls==='-'&&!x.want?'You Decide':x.want==null?x.q:x.want)+line('In '+C.from,x.sh)+line('Left After Sending','<span data-lf></span>')
++line('Suggested',x.ck?'<span class="amb">Check</span>, '+(+x.ck[1]?(+x.ck[0]?'Sold '+x.ck[0]:'No Sales')+' In '+x.ck[1]+(x.ck[1]==='1'?' Day':' Days'):'You Decide'):x.ls==='-'&&!x.want?'You Decide':x.want==null?x.q:x.want)+line('In '+C.from,x.sh)+line('Left After Sending','<span data-lf></span>')
 +line('Avg Profit / Month','<span class="'+(x.pm==null?'':x.pm<=0?'red':'')+'">'+mon(x.pm,0)+'</span>')+'</div>'
 +'<div class="qq">'+(x.u?ctl('b','Boxes x '+x.u+' pcs'):'')+ctl('l',x.u?'+ Loose Units':'Loose Units')+'</div><div class="w" aria-live="polite"></div>'}
 function ctl(k,t){return '<div class="q"><span>'+t+'</span><div class="sp"><div class="r" data-k="'+k+'" data-a="-1" role="button" tabindex="0" aria-label="Less '+t+'"><i class="ti ti-minus" aria-hidden="true"></i></div><input data-in="'+k+'" inputmode="numeric" pattern="[0-9]*" aria-label="'+t+'"><div class="r" data-k="'+k+'" data-a="1" role="button" tabindex="0" aria-label="More '+t+'"><i class="ti ti-plus" aria-hidden="true"></i></div></div><b data-e="'+k+'"></b></div>'}
